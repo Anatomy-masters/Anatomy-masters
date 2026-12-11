@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANATOMY MASTERS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#071426;color:#eaf4ff;min-height:100vh}
+header{text-align:center;padding:35px 15px 25px}
+header h1{color:#63b9ff;font-size:30px;letter-spacing:2px}
+header p{color:#8daac7;margin-top:9px;font-size:13px}
+.container{width:92%;max-width:850px;margin:auto;padding-bottom:50px}
+.page{display:none}.page.active{display:block}
+.menu-card{width:100%;background:#102b4b;border:1px solid #24496d;border-radius:14px;padding:24px;margin:14px 0;color:white;font-size:17px;font-weight:bold;text-align:left;cursor:pointer;transition:.2s}
+.menu-card:hover{background:#173c63;transform:translateY(-2px)}
+.menu-card small{display:block;color:#8daac7;font-size:12px;margin-top:8px}
+.menu-card.disabled{opacity:.5;cursor:not-allowed}
+.section-title{color:#63b9ff;font-size:22px;margin:20px 0;text-align:center}
+.ticket-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.ticket-btn{background:#102b4b;border:1px solid #24496d;border-radius:12px;color:white;padding:20px 5px;font-size:17px;cursor:pointer}
+.ticket-btn:hover{background:#1b4772}
+.random-btn{grid-column:1/-1;background:#174c78;border:1px solid #63b9ff}
+.question-card{background:#10243c;border:1px solid #24496d;border-radius:13px;padding:20px;margin:16px 0}
+.question-title{color:white;font-size:16px;font-weight:bold;margin-bottom:16px;line-height:1.5}
+.question-number{color:#63b9ff;margin-right:6px}
+.fields{display:grid;gap:10px}
+.answer-input{width:100%;background:#071426;border:1px solid #315675;border-radius:8px;padding:12px;color:white;font-size:15px;outline:none;min-width:0}
+.answer-input:focus{border-color:#63b9ff}
+.answer-input::placeholder{color:#6e88a3}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.match-column{display:flex;flex-direction:column;gap:9px}
+.match-label{color:#63b9ff;font-size:13px;margin-bottom:3px;font-weight:bold}
+.paired{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.paired span{color:#63b9ff;font-weight:bold}
+.table-head,.table-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.table-head{margin-bottom:10px;color:#63b9ff;font-size:13px;font-weight:bold}
+.table-row{margin-bottom:9px}
+.skip-box{padding:13px;color:#91a7bc;background:#0a192a;border:1px dashed #40566b;border-radius:8px;font-size:13px}
+.action-btn{display:block;width:100%;padding:16px;margin-top:18px;border:none;border-radius:10px;background:#1675bb;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+.action-btn:hover{background:#218bd6}
+.back-btn{background:transparent;border:1px solid #315675;color:#a9c9e8;padding:11px 17px;border-radius:8px;cursor:pointer;margin-bottom:15px}
+.result-box{background:#102b4b;border:1px solid #24496d;padding:25px;border-radius:13px;text-align:center;margin-top:20px}
+.result-number{color:#63b9ff;font-size:45px;font-weight:bold;margin:15px 0}
+.notice{color:#8daac7;font-size:12px;line-height:1.6;margin-top:15px}
+.result-question{background:#10243c;border:1px solid #24496d;border-radius:12px;padding:16px;margin:14px 0}
+.result-question h3{font-size:15px;margin-bottom:12px;color:#63b9ff}
+.result-line{padding:10px;margin:7px 0;border-radius:7px;background:#071426;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.correct{border-left:4px solid #35c98b}
+.wrong{border-left:4px solid #ff6868}
+.pending{border-left:4px solid #e5b95c}
+.correct-text{color:#55dfa5;font-weight:bold}
+.wrong-text{color:#ff8585;font-weight:bold}
+.expected{color:#a9c9e8;display:block;margin-top:5px}
+.score-label{color:#8daac7;font-size:13px;margin-top:8px}
+@media(max-width:550px){
+.ticket-grid{grid-template-columns:repeat(3,1fr)}
+header h1{font-size:25px}
+.question-card{padding:15px}
+.paired{grid-template-columns:1fr}
+.paired span{text-align:center}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>ANATOMY MASTERS</h1>
+<p>ANATOMY STUDY & TESTING PLATFORM</p>
+</header>
+
+<div class="container">
+
+<section id="home" class="page active">
+<h2 class="section-title">ҮНДСЭН ЦЭС</h2>
+<button class="menu-card" onclick="showPage('tickets')">
+Ясны шүүлэг
+<small>20 билет · 5 асуулт</small>
+</button>
+<div class="menu-card disabled">30 онооны шалгалт SEM 1<small>COMING SOON</small></div>
+<div class="menu-card disabled">30 онооны шалгалт SEM 2<small>COMING SOON</small></div>
+</section>
+
+<section id="tickets" class="page">
+<button class="back-btn" onclick="showPage('home')">← Буцах</button>
+<h2 class="section-title">БИЛЕТ СОНГОХ</h2>
+<div class="ticket-grid" id="ticketGrid"></div>
+</section>
+
+<section id="quiz" class="page">
+<button class="back-btn" onclick="showPage('tickets')">← Билетүүд рүү буцах</button>
+<h2 class="section-title" id="ticketTitle"></h2>
+<div id="questions"></div>
+<button class="action-btn" onclick="checkAnswers()">ХАРИУЛТАА ШАЛГАХ</button>
+</section>
+
+<section id="result" class="page">
+<h2 class="section-title">ТАНЫ ҮР ДҮН</h2>
+<div class="result-box">
+<p>Таны авсан оноо</p>
+<div class="result-number" id="resultNumber">0 / 100</div>
+<p id="resultText"></p>
+<p class="notice" id="resultNotice"></p>
+</div>
+<h2 class="section-title">ХАРИУЛТЫН ДЭЛГЭРЭНГҮЙ ШАЛГАЛТ</h2>
+<div id="answerReview"></div>
+<button class="action-btn" onclick="showPage('tickets')">БИЛЕТ СОНГОХ</button>
+<button class="action-btn" onclick="showPage('home')">НҮҮР ХУУДАС</button>
+</section>
+
+</div>
+
+<script>
+
+/* ===============================
+   БИЛЕТҮҮДИЙН АСУУЛТ
+================================ */
+
+const tickets = [
+[
+"Дух ясны хайрст хэсгийн бүтэц",
+"Чамархайн хонхрын хана",
+"Ухархайн хонхрын харьцаа",
+"Хүзүүний 1-р нугаламын онцлог",
+"Эгэмний төгсгөлийн бүтэц"
+],
+[
+"Дагз ясыг хэсгүүдэд хуваах, хажуугийн хэсгийн бүтэц",
+"Нүдний аяганы доод хана",
+"Гавлын урд хонхрын харьцаа",
+"Сээрний нугаламын онцлог",
+"Далны ар гадаргуу дээрх бүтэц"
+],
+[
+"Хацрын ясны бүтэц",
+"Гавлын урд хонхрын хана",
+"Нүдний аяганы доод ханын харьцаа",
+"Бүсэлхийн нугаламын онцлог",
+"Бугалганы дээд төгсгөлийн бүтэц"
+],
+[
+"Чамархайн ясны цацын урд гадаргуу",
+"Ухархайн хонхрын хана",
+"Гавлын дунд хонхрын харьцаа",
+"Өвчүүний бүтэц",
+"Суудал ясны бүтэц"
+],
+[
+"Суурь ясны их бие дээрх бүтэц",
+"Нүдний аяганы гадна хана",
+"Хамрын хөндийн доод ханын харьцаа",
+"Хавирганы хойт төгсгөлийн бүтэц",
+"Бугалганы доод төгсгөлийн бүтэц"
+],
+[
+"Хоншоор ясны урд гадаргууны бүтэц",
+"Хамрын хөндийн дээд хана",
+"Гавлын хойт хонхрын харьцаа",
+"Нугалам нурууны ерөнхий шинж",
+"Богтос ясны дээд төгсгөл"
+],
+[
+"Дух ясны нүдний аяганы хэсгийн бүтэц",
+"Хамрын хөндийн доод хана",
+"Нүдний дотно ханын харьцаа",
+"Хүзүүний 2-р нугаламын онцлог",
+"Ээрцэг ясны бүтэц"
+],
+[
+"Чамархайн ясны хайрст хэсгийн бүтэц",
+"Нүдний аяганы дээд хана",
+"Хамрын хөндийн дээд ханын харьцаа",
+"Ууцны нугаламын ар гадаргуу",
+"Ташаа ясны далбаа (Ala ossis ilii)"
+],
+[
+"Тагнайн ясны босоо ялтасны бүтэц",
+"Гавлын хойт хонхрын хана",
+"Хамрын хөндийн таславч хэсгийн харьцаа",
+"Хавирганы ангилал, хэсэг, их биеийн бүтэц",
+"Шуу ясны их бие, дээд төгсгөлийн бүтэц"
+],
+[
+"Суурь ясны их далавчны гадаргуу, ирмэг",
+"Хамрын хөндийн гадна хана",
+"Нүдний аяганы дээд ханын харьцаа",
+"Далны гадна өнцөг дээрх бүтэц",
+"Өсгий ясны бүтэц"
+],
+[
+"Дагз ясны хайрст хэсгийн бүтэц",
+"Хамрын хөндийн таславч",
+"Толгойн ясны суурийн гадаргуугийн урд хэсгийн зааг",
+"Цээжний хэнхэрцэгийн ханыг зааж тайлбарлах",
+"Шуу ясны их бие, доод төгсгөлийн бүтэц"
+],
+[
+"Эрүү ясны их биеийн бүтэц, хэсэг",
+"Нүдний аяганы дотно хана",
+"Хамрын хөндийн гадна ханын харьцаа",
+"Богтос ясны их бие, доод төгсгөлийн бүтэц",
+"Дунд чөмөгний их биеийн бүтэц"
+],
+[
+"Суурь ясны жигүүр сэртэнгийн бүтэц",
+"Толгойн ясыг орой, суурь хэсэгт хуваах 10 цэг",
+"Толгойн ясны суурийн гадаргуугийн дунд хэсэг",
+"1-р хавирганы онцлог",
+"Дунд чөмөгний доод төгсгөл"
+],
+[
+"Хацрын ясны сэртэн",
+"Гавлын дунд хонхорын хана",
+"Толгойн ясны суурийн гадаргууны хойт хэсэг",
+"Шаант ясны дээд төгсгөлийн бүтэц",
+"Тавхайн ясыг хувааж нэрлэх"
+],
+[
+"Самалдаг ясны хэсэг",
+"Нярайн зулай хэлбэр, битүүрэх хугацаа",
+"Ухархайн хонхрын харьцаа",
+"Дунд чөмөгний дээд төгсгөлийн бүтэц",
+"Шагай ясны хэсэг, бүтэц"
+],
+[
+"Чамархайн ясны цацын хойт гадаргууны бүтэц",
+"Гавлын хойт хонхрын хана",
+"Хамрын хөндийн гадна ханын харьцаа",
+"Бугуйн ясны үзүүрийн эгнээ",
+"Эмэгтэйн их аарцгийн гадар хөндлөн"
+],
+[
+"Зулайн ясны ирмэг, өнцөг, гадаргуу",
+"Чамархайн доод хонхрын хана",
+"Гавлын дунд хонхрын харьцаа",
+"Нугалам нурууны ерөнхий шинж",
+"Дөрвөлжин, завь, шаантаг яс"
+],
+[
+"Самалдгийн төөрөг бүтэц",
+"Ухархайн хонхрын хана",
+"Гавлын хойт хонхрын харьцаа",
+"Бугуйн яс: угийн эгнээг эрхий хуруу талаас нэрлэх",
+"Эрэгтэй, эмэгтэй аарцгийн ялгаа"
+],
+[
+"Эрүү ясны салааны бүтэц",
+"Хамрын хөндийн гадна хана",
+"Нүдний дотно ханын харьцаа",
+"Ууцны нугаламын орой, суурь, хажуу хэсэг, аарцгийн гадаргуу талын бүтэц",
+"Далны ирмэг, өнцөг, хавирганы гадаргуу дээрх бүтэц"
+],
+[
+"Зулай ясны гадар, дотор гадаргуу дээрх бүтэц",
+"Гавлын хойт хонхрын хана",
+"Чамархайн доод хонхрын харьцаа",
+"Өвчүүний бүтэц",
+"Бага аарцгийн хязгаар, дээд доод амсар, хөндий"
+]
+];
+
+
+/* ===============================
+   ТАЛБАРЫН БҮТЭЦ
+================================ */
+
+const layouts = {
+"1.1":5,"1.2":3,"1.3":"match5","1.4":6,"1.5":4,
+"2.1":6,"2.2":3,"2.3":"match2","2.4":5,"2.5":16,
+"3.1":7,"3.2":1,"3.3":"match2","3.4":3,"3.5":14,
+"4.1":8,"4.2":3,"4.3":"match6","4.4":6,"4.5":8,
+"5.1":15,"5.2":2,"5.3":"match3","5.4":7,"5.5":8,
+"6.1":8,"6.2":3,"6.3":"match6","6.4":13,"6.5":6,
+"7.1":7,"7.2":3,"7.3":"match3","7.4":5,"7.5":10,
+"8.1":6,"8.2":2,"8.3":"match2","8.4":8,"8.5":9,
+"9.1":5,"9.2":"paired","9.3":"match1","9.4":7,"9.5":5,
+"10.1":10,"10.2":8,"10.3":"match2","10.4":4,"10.5":12,
+"11.1":13,"11.2":6,"11.3":"paired","11.4":4,"11.5":4,
+"12.1":14,"12.2":3,"12.3":"match6","12.4":4,"12.5":7,
+"13.1":9,"13.2":10,"13.3":"paired","13.4":3,"13.5":6,
+"14.1":4,"14.2":"paired","14.3":"paired","14.4":10,"14.5":11,
+"15.1":3,"15.2":"special","15.3":"match5","15.4":8,"15.5":13,
+"16.1":10,"16.2":"paired","16.3":"match6","16.4":4,"16.5":"skip",
+"17.1":10,"17.2":4,"17.3":"match6","17.4":13,"17.5":5,
+"18.1":6,"18.2":3,"18.3":"match6","18.4":"four","18.5":4,
+"19.1":13,"19.2":8,"19.3":"match3","19.4":17,"19.5":15,
+"20.1":15,"20.2":"paired","20.3":"match2","20.4":6,"20.5":7
+};
+
+
+/* ===============================
+   ЗӨВ ХАРИУЛТЫН ТҮЛХҮҮР
+================================ */
+
+const answerKey = {
+
+/* БИЛЕТ 1 */
+"1.1":["Facies externa","Tuber frontale","Margo supraorbitalis","Incisura supraorbitalis","Foramen supraorbitalis"],
+"1.2":["Linea temporalis","Facies temporalis ossis zygomatici","Crista infratemporalis ossis sphenoidalis"],
+"1.3":{type:"match",pairs:[
+["Fissura orbitalis inferior","orbita"],
+["Foramen rotundum","fossa cranii media"],
+["Canalis pterygoideus","basis cranii externa"],
+["Foramen sphenopalatinum","cavum nasi"],
+["Canalis palatinus major","cavum oris"]
+]},
+"1.4":["дээд, доод сэтэрхий байдаггүй","arcus anterior","fovea dentis","Massa lateralis","Sulcus a.vertebralis","Foramen vertebrale нь маш том"],
+"1.5":["Extremitas acromialis","Facies articularis acromialis","Linea trapezoidea","Tuberculum conoideum seu tuberositas coracoidea"],
+
+/* БИЛЕТ 2 */
+"2.1":["Condylus occipitalis","Canalis n.hypoglossi","Fossa condylaris","Processus jugularis","Sulcus sinus sigmoidei","Incisura jugularis"],
+"2.2":["Facies orbitalis ossis zygomatici 1/3","Facies orbitalis maxillae","Processus orbitalis ossis palatini"],
+"2.3":{type:"match",pairs:[
+["Lamina cribrosa","cavum nasi"],
+["Foramen ethmoidale anterior","orbita"]
+]},
+"2.4":["Хавиргатай нийлдэг","Corpus vertebrae","Fovea costales superior","Fovea costales inferior","Processus transversus"],
+"2.5":["Margo medialis","Margo superior","Margo lateralis","Angulus inferior","Angulus lateralis","Angulus superior","Facies dorsalis","Cavitas glenoidale","Tuberculum supraglenoidale","Tuberculum infraglenoidale","Spina scapula","Fossa supraspinata","Fossa infraspinata","Incisura scapula","Processus coracoideus","Acromia"],
+
+/* БИЛЕТ 3 */
+"3.1":["Lamina malaria","Facies lateralis","Facies orbitalis","Facies temporalis","Foramen zygomatico-orbitale","Foramen faciale","Foramen temporale"],
+"3.2":["Ala minor ossis sphenoidale-аас урагш"],
+"3.3":{type:"match",pairs:[
+["Fissura orbitalis inferior","fossa pterygopalatina"],
+["Fissura orbitalis inferior","fossa infratemporalis"]
+]},
+"3.4":["Хөндлөн сэртэн","Processus accessories","Processus mamillaris"],
+"3.5":["Extremitas superior","Caput humeri","Collum anatomicum","Tuberculum majus","Tuberculum minus","Crista tuberculi majoris","Crista tuberculi minoris","Sulcus intertubercularis","Collum chirurgicum","Tuberositas deltoidei","Sulcus n.radialis","Facies posterior","Facies anterolateralis","Facies anteromedialis"],
+
+/* БИЛЕТ 4 */
+"4.1":["Facies anterior partis petrosae","Impressio trigeminalis","Sulcus n.petrosi majoris","Sulcus n.petrosi minoris","Hiatus canalis n.petrosi majoris","Hiatus canalis n.petrosi minoris","Eminentia arcuate","Tegmen tympani"],
+"4.2":["facies infratemporalis maxillae","processus pterygoideus ossis sphenoidalis","lamina perpendicularis ossis palatini"],
+"4.3":{type:"match",pairs:[
+["Canalis opticus","orbita"],
+["Fissura orbitalis superior","orbita"],
+["Foramen rotundum","fossa pterygopalatina"],
+["Foramen Ovale","basis cranii externa"],
+["Foramen Spinosum","basis cranii externa"],
+["Foramen Lacerum","basis cranii externa"]
+]},
+"4.4":["Manubrium sterni","Corpus sterni","Processus xiphoideus","Incisura jugularis","Incisura costalis","Angulus sterni"],
+"4.5":["Os ischii","Corpus os ischii","Ramus superior","Ramus inferior","Spina ischiadica","Tuber ischiadicum","Incisura ischiadica major","Incisura ischiadica minor"],
+
+/* БИЛЕТ 5 */
+"5.1":["Sella turcica","Fossa hypophysialis","Tuberculum sellae","Sulcus prechiasmaticus","Dorsum sellae","Sulcus caroticus","Jugum sphenoidale","Sinus sphenoidale","Lingula sphenoidale","Crista sphenoidale","Processus clinoideus anterius","Processus clinoideus posterius","Rostrum sphenoidale","Concha sphenoidale","Apertura sinus sphenoidale"],
+"5.2":["Ala major ossis sphenoidale","Facies orbitalis ossis zygomatici 2/3"],
+"5.3":{type:"match",pairs:[
+["Canalis incivi","cavum oris"],
+["Choanae","cavum pharynx"],
+["Apertura piriformis","гадаад орчин"]
+]},
+"5.4":["Caput costae","Collum costae","Facies articularis capitis costae","Extremitas posterior","Crista capitis costae","Tuberculum costae","Facies articularis tuberculi costae"],
+"5.5":["Trochlea humeri","Capitulum humeri","Fossa coronoidea","Fossa radialis","Fossa olecranii","Epicondylus medialis","Epicondylus lateralis","Sulcus n.ulnaris"],
+
+/* БИЛЕТ 6 */
+"6.1":["Facies anterior","Juga alveolaria","Dentes canini","Fossa canina","Margo infraorbitalis","Foramen infraorbitale","Incisura nasalis","Spina nasalis anterior"],
+"6.2":["Pars nasalis ossis frontalis","Lamina cribrosa ossis ethmoidale","Concha sphenoidale"],
+"6.3":{type:"match",pairs:[
+["Canalis condylaris","basis cranii externa"],
+["Canalis n.hypoglossi","basis cranii externa"],
+["Foramen magnum","basis cranii externa"],
+["Foramen jugularis","basis cranii externa"],
+["Foramen mastoideum","гадаад орчин"],
+["Porus acusticus internus","дотор чих"]
+]},
+"6.4":["Corpus vertebrae","Arcus vertebrae","Foramen vertebrae","Canalis vertebralis","Foramina nutricia","Pedinculi arcus vertebrae","Incisura vertebralis superior","Incisura vertebralis inferior","Foramen intervertebrale","Processus transversus","Processus spinosus","Processus articularis superior","Processus articularis inferior"],
+"6.5":["Olecranon","Processus coronoideus","Incisura trochlearis","Incisura radialis","Crista m.supinatoris","Tuberositas ulnae"],
+
+/* БИЛЕТ 7 */
+"7.1":["Facies cerebralis","Impressions digitatae","Juga cerebralia","Fossa glandulae lacrimalis","Spina trochlearis","Fovea trochlearis","Incisura ethmoidale"],
+"7.2":["Processus palatinus maxillae","Lamina horrizontalis ossis palatinu","Os incisivum"],
+"7.3":{type:"match",pairs:[
+["Foramen ethmoidale anterius","fossa cranii anterior"],
+["Canalis nasolacrimalis","cavum nasi"],
+["Foramen ethmoidale posterior","cavum nasi"]
+]},
+"7.4":["Dens","Facies articularis anterior","Facies articularis posterior","дээд сэртэн байхгүй","Facies articularis superior"],
+"7.5":["Corpus ossis pubis","Ramus superior","Ramus inferior","Facies symphysialis","Tuberculum pubicum","Pecten ossis pubis","Sulcus obturatorius","Eminentia illiopibica","Crista obturatoria","Tuberculum obturatorium anterius"],
+
+/* БИЛЕТ 8 */
+"8.1":["Facies cerebralis","Impressions digitatae","Facies temporalis","Processus zygomaticus","Margo parietale","Margo sphenoidale"],
+"8.2":["Pars orbitalis ossis frontalis","Ala minor ossis sphenoidale"],
+"8.3":{type:"match",pairs:[
+["Lamina cribrosa","fossa cranii anterior"],
+["Foramen ethmoidale posterior","orbita"]
+]},
+"8.4":["Crista sacralis mediana","Crista sacralis intermediana","Crista sacralis sacralis","Cornu sacrale","Hiatus sacralis","Foramina sacralia dorsalia","Canalis sacralis","Facies dorsalis"],
+"8.5":["Ala ossis ilii","Labium externum","Labium internum","Linea intermedia","Spina iliaca anterior superior","Spina iliaca posterior superior","Spina iliaca anterior inferior","Spina iliaca posterior inferior","Incisura ischiadica major"],
+
+/* БИЛЕТ 9 */
+"9.1":["Lamina perpendicularis","Sulcus palatinus major","Canalis palatinus major","Crista ethmoidale","Crista conchalis"],
+"9.2":{type:"paired",from:"Margo superior partis petrose ossis temporalis",to:"protuberentia occipitalis interna"},
+"9.3":{type:"match",pairs:[["Canalis nasolacrimalis","orbita"]]},
+"9.4":["Costae verae","Costae spurae","Costae fluctuantes","Os costale","Cartilage costalis","Sulcus costae","Angulus costae"],
+"9.5":["Corpus radii","Caput radii","Circumperentia articularis","Collum radii","Tuberositas radii"],
+
+/* БИЛЕТ 10 */
+"10.1":["Facies cerebralis","Facies nasalis","Facies temporalis","Facies infratemporali","Facies orbitalis","Facies maxillaris","Margo frontalis","Margo parietalis","Margo squamosus","Margo zygomaticus"],
+"10.2":["Os nasale","Os lacrimale","Processus frontalis maxillae","Facies nasalis maxillae","Labyrinthus ethmoidale","Concha nasalis inferior","Lamina perpendicularis ossis palatini","Lamina medialis processus pterygoidea ossis sphenoidale"],
+"10.3":{type:"match",pairs:[
+["Lamina cribrosa","fossa cranii anterior"],
+["Foramen ethmoidale posterior","fossa cranii anterior"]
+]},
+"10.4":["Cavitas glenoidale","Tuberculum supraglenoidale","Tuberculum infraglenoidale","Acromion"],
+"10.5":["Facies articularis talaris anterior","Facies articularis talaris posterior","Facies articularis talaris media","Facies articularis cuboidea","Sulcus calcanei","Sulcus tendinidis m.flexoris hallucis longi","Sulcus tendinidis m.flexoris peronei longi","Sustentaculum tali","Tuber calcanei","Trochlea peronealis","Processus medialis tuberis calcenei","Processus lateralis tuberis calcanei"],
+
+/* БИЛЕТ 11 */
+"11.1":["Margo mastoideus","Margo lambdoideus","Protuberantia occipitalis externa","Protuberantia occipitalis interna","Linea nuchae suprema","Linea nuchae superior","Linea nuchae inferior","Crista occipitalis externa","Crista occipitalis interna","Eminentia cruciformis","Foramen magnum","Sulcus sinus sagittalis superior","Sulcus sinus transversi"],
+"11.2":["Lamina perpendicularis ossis ethmoidale","Vomer","Crista nasalis maxillae","Crista nasalis ossis sphenoidalis","Crista nasalis ossis palatini","Crista nasalis ossis frontalis"],
+"11.3":{type:"paired",from:"Dentes incisivi",to:"тагнай ясны ар ирмэг"},
+"11.4":["Өвчүү","Хавирганы мөгөөрс","12 хос хавирга","Сээрний нугалам"],
+"11.5":["Corpus radii","Facies articularis carpalis","Incisura ulnaris","Processus styloideus"],
+
+/* БИЛЕТ 12 */
+"12.1":["Corpus mandibulae","Ramus mandibulae","Foramen mentale","Linea obliqua","Linea mylohyoidea","Fossa digastrica","Foramen mandibulae","Lingula mandibulae","Fovea submandibularis","Fovea sublingualis","Tuberculum mentale","Sulcus mylohyoideus","Fovea pterygoidea","Spina mentalis"],
+"12.2":["Processus frontalis maxillae","Os lacrimale","Lamina orbitalis ossis frontalis"],
+"12.3":{type:"match",pairs:[
+["Foramen sphenopalatinum","fossa pterygopalatina"],
+["Apertura sinus sphenoidalis","sinus sphenoidalis"],
+["Hiatus maxillaris / Hiatus semilunaris","sinus maxillaris"],
+["Hiatus semilunaris","cellulae ethmoidales anteriores / infundibulum ethmoidale"],
+["Bulla ethmoidalis","cellulae ethmoidales mediae"],
+["Meatus nasi superior","cellulae ethmoidales posteriores"]
+]},
+"12.4":["Corpus ossis ulnae","Caput ulnae","Circumferentia articularis","Processus styloideus"],
+"12.5":["Linea aspera","Labium laterale","Labium mediale","Linea pectinea","Linea intertrochanterica","Tuberositas glutea","Facies poplitea"],
+
+/* БИЛЕТ 13 */
+"13.1":["Lamina lateralis processus pterygoidei","Lamina medialis processus pterygoidei","Canalis pterygoideus","Fossa pterygoidea","Incisura pterygoidea","Hamulus pterygoideus","Processus vaginalis","Sulcus vomerovaginalis","Sulcus palatovaginalis"],
+"13.2":["Protuberantia occipitalis externa","Linea nuchae superior","Processus mastoideus","Porus acusticus externus","Processus zygomaticus ossis temporalis","Crista infratemporalis ossis sphenoidalis","Sutura sphenozygomatica","Processus zygomaticus ossis frontalis","Margo supraorbitalis","Glabella"],
+"13.3":{type:"paired",from:"Тагнай ясны ар ирмэг",to:"Foramen magnum"},
+"13.4":["Tuberculum musculi scaleni anterioris","Sulcus arteriae subclaviae","Sulcus venae subclaviae"],
+"13.5":["Condylus lateralis","Condylus medialis","Fossa intercondylaris","Facies patellaris","Epicondylus lateralis","Epicondylus medialis"],
+
+/* БИЛЕТ 14 */
+"14.1":["Processus frontalis","Processus temporalis","Processus maxillaris","Processus orbitalis"],
+"14.2":{type:"paired",from:"Ala minor ossis sphenoidalis",to:"Margo superior partis petrosae ossis temporalis"},
+"14.3":{type:"paired",from:"Foramen magnum",to:"Protuberantia occipitalis externa"},
+"14.4":["Condylus lateralis","Condylus medialis","Facies articularis superior","Eminentia intercondylaris","Tuberculum intercondylare laterale","Tuberculum intercondylare mediale","Area intercondylaris anterior","Area intercondylaris posterior","Tuberositas tibiae","Facies articularis fibularis"],
+"14.5":["Ossa pedis","Ossa tarsalia","Talus","Calcaneus","Os cuboideum","Os naviculare","Os cuneiforme mediale","Os cuneiforme intermedium","Os cuneiforme laterale","Ossa metatarsalia","Phalanges digitorum pedis"],
+
+/* БИЛЕТ 15 */
+"15.1":["Lamina cribrosa","Lamina perpendicularis","Labyrinthus ethmoidalis"],
+"15.2":{type:"special",pairs:[
+["Fonticulus anterior","2 настайд битүүрнэ"],
+["Fonticulus posterior","3 сартайд битүүрнэ"]
+]},
+"15.3":{type:"match",pairs:[
+["Fissura orbitalis inferior","orbita"],
+["Foramen rotundum","fossa cranii media"],
+["Canalis pterygoideus","basis cranii externa"],
+["Foramen sphenopalatinum","cavum nasi"],
+["Canalis palatinus major","cavum oris"]
+]},
+"15.4":["Collum femoris","Caput femoris","Fovea capitis femoris","Trochanter major","Trochanter minor","Fossa trochanterica","Linea intertrochanterica","Crista intertrochanterica"],
+"15.5":["Corpus tali","Caput tali","Collum tali","Trochlea tali","Processus lateralis tali","Processus posterior tali","Tuberculum laterale","Tuberculum mediale","Sulcus tali","Facies articularis calcanea anterior","Facies articularis calcanea posterior","Facies articularis calcanea media","Facies articularis navicularis"],
+
+/* БИЛЕТ 16 */
+"16.1":["Processus styloideus","Vagina processus styloidei","Foramen stylomastoideum","Fossa jugularis","Apertura externa canalis carotici","Apertura interna canalis carotici","Apertura canaliculi cochleae","Canalis caroticus","Fossula petrosa","Apertura inferior canaliculi tympanici"],
+"16.2":{type:"paired",from:"Margo superior partis petrosae ossis temporalis",to:"Protuberantia occipitalis interna"},
+"16.3":{type:"match",pairs:[
+["Foramen sphenopalatinum","fossa pterygopalatina"],
+["Apertura sinus sphenoidalis","sinus sphenoidalis"],
+["Hiatus maxillaris / Hiatus semilunaris","sinus maxillaris"],
+["Hiatus semilunaris","cellulae ethmoidales anteriores / infundibulum ethmoidale"],
+["Bulla ethmoidalis","cellulae ethmoidales mediae"],
+["Meatus nasi superior","cellulae ethmoidales posteriores"]
+]},
+"16.4":["Os trapezium","Os trapezoideum","Os capitatum","Os hamatum"],
+
+/* БИЛЕТ 17 */
+"17.1":["Facies externa","Facies interna","Margo frontalis","Margo sagittalis","Margo occipitalis","Margo temporalis","Angulus frontalis","Angulus occipitalis","Angulus sphenoidalis","Angulus mastoideus"],
+"17.2":["Facies infratemporalis ossis sphenoidalis","Tuber maxillae","Lamina lateralis processus pterygoidei","Ramus mandibulae"],
+"17.3":{type:"match",pairs:[
+["Canalis opticus","orbita"],
+["Fissura orbitalis superior","orbita"],
+["Foramen rotundum","fossa pterygopalatina"],
+["Foramen ovale","basis cranii externa"],
+["Foramen spinosum","basis cranii externa"],
+["Foramen lacerum","basis cranii externa"]
+]},
+"17.4":["Corpus vertebrae","Arcus vertebrae","Foramen vertebrae","Canalis vertebralis","Foramina nutricia","Pedunculi arcus vertebrae","Incisura vertebralis superior","Incisura vertebralis inferior","Foramen intervertebrale","Processus transversus","Processus spinosus","Processus articularis superior","Processus articularis inferior"],
+"17.5":["Os cuboideum","Os naviculare","Os cuneiforme mediale","Os cuneiforme laterale","Os cuneiforme intermedium"],
+
+/* БИЛЕТ 18 */
+"18.1":["Labyrinthus ethmoidalis","Cellulae ethmoidales anteriores","Cellulae ethmoidales posteriores","Cellulae ethmoidales mediae","Concha nasalis suprema","Concha nasalis superior"],
+"18.2":["Facies infratemporalis maxillae","Processus pterygoideus ossis sphenoidalis","Lamina perpendicularis ossis palatini"],
+"18.3":{type:"match",pairs:[
+["Foramen jugulare","basis cranii externa"],
+["Canalis condylaris","basis cranii externa"],
+["Canalis nervi hypoglossi","basis cranii externa"],
+["Foramen magnum","basis cranii externa"],
+["Foramen mastoideum","гадаад орчин"],
+["Porus acusticus externus","дотор чих"]
+]},
+"18.4":["Os scaphoideum","Os lunatum","Os triquetrum","Os pisiforme"],
+"18.5":{type:"rubric",criteria:[
+{field:0,points:2,terms:["аарцаг","өргөн"]},
+{field:0,points:3,terms:["promontorium","намхан"]},
+{field:1,points:2,terms:["дугуйвтар"]},
+{field:1,points:2,terms:["эллипс"]},
+{field:1,points:2,terms:["өргөн"]},
+{field:2,points:3,terms:["аарцаг","нарийн"]},
+{field:2,points:2,terms:["доод","нарийн"]},
+{field:3,points:2,terms:["90","100"]},
+{field:3,points:2,terms:["70","75"]}
+]},
+
+/* БИЛЕТ 19 */
+"19.1":["Angulus mandibulae","Caput mandibulae","Collum mandibulae","Incisura mandibulae","Processus coronoideus","Processus condylaris","Pars alveolaris","Alveoli dentales","Septa interalveolaria","Arcus alveolaris","Tuberositas pterygoidea","Tuberositas masseterica","Canalis mandibulae"],
+"19.2":["Os nasale","Os lacrimale","Processus frontalis maxillae","Facies nasalis maxillae","Labyrinthus ethmoidalis","Concha nasalis inferior","Lamina perpendicularis ossis palatini","Lamina medialis processus pterygoidei ossis sphenoidalis"],
+"19.3":{type:"match",pairs:[
+["Foramen ethmoidale anterius","fossa cranii anterior"],
+["Canalis nasolacrimalis","cavum nasi"],
+["Foramen ethmoidale posterius","cavum nasi"]
+]},
+"19.4":["Basis ossis sacri","Apex ossis sacri","Facies pelvica","Facies dorsalis","Partes laterales","Foramina sacralia pelvica","Foramina sacralia dorsalia","Lineae transversae","Facies auricularis","Canalis sacralis","Processus articularis superior","Processus articularis inferior","Crista sacralis mediana","Crista sacralis intermedia","Crista sacralis lateralis","Cornu sacrale","Hiatus sacralis"],
+"19.5":["Margo medialis","Margo lateralis","Margo superior","Angulus superior","Angulus inferior","Angulus lateralis","Incisura scapulae","Processus coracoideus","Cavitas glenoidalis","Collum scapulae","Tuberculum supraglenoidale","Tuberculum infraglenoidale","Facies costalis","Fossa subscapularis","Linea muscularis"],
+
+/* БИЛЕТ 20 */
+"20.1":["Margo frontalis","Margo occipitalis","Margo sagittalis","Margo squamosus","Angulus frontalis","Angulus sphenoidalis","Angulus occipitalis","Angulus mastoideus","Facies externa","Tuber parietale","Linea temporalis superior","Linea temporalis inferior","Facies interna","Sulcus sinus sagittalis superior","Sulcus sinus sigmoidei"],
+"20.2":{type:"paired",from:"Margo superior partis petrosae ossis temporalis",to:"Protuberantia occipitalis interna"},
+"20.3":{type:"match",pairs:[
+["Fissura orbitalis inferior","orbita"],
+["Fissura pterygomaxillaris","fossa pterygopalatina"]
+]},
+"20.4":["Manubrium sterni","Corpus sterni","Processus xiphoideus","Incisura jugularis","Incisura costalis","Angulus sterni"],
+"20.5":["Pelvis minor","Facies pelvina ossis sacri","Symphysis pubica","Membrana obturatoria","Apertura pelvis superior","Apertura pelvis inferior","Cavitas pelvis"]
+
+};
+
+
+/* ===============================
+   ХУУДАС СОЛИХ
+================================ */
+
+function showPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+window.scrollTo(0,0);
+}
+
+
+/* ===============================
+   БИЛЕТ СОНГОХ
+================================ */
+
+const ticketGrid=document.getElementById("ticketGrid");
+
+for(let i=1;i<=20;i++){
+const btn=document.createElement("button");
+btn.className="ticket-btn";
+btn.textContent="БИЛЕТ "+i;
+btn.onclick=()=>openTicket(i);
+ticketGrid.appendChild(btn);
+}
+
+const randomBtn=document.createElement("button");
+randomBtn.className="ticket-btn random-btn";
+randomBtn.textContent="🎲 RANDOM БИЛЕТ";
+randomBtn.onclick=()=>openTicket(Math.floor(Math.random()*20)+1);
+ticketGrid.appendChild(randomBtn);
+
+
+/* ===============================
+   ТАЛБАР ҮҮСГЭХ
+================================ */
+
+let currentTicket=1;
+
+function makeInput(placeholder="Хариултаа бичнэ үү..."){
+const input=document.createElement("input");
+input.className="answer-input";
+input.type="text";
+input.placeholder=placeholder;
+input.autocomplete="off";
+return input;
+}
+
+function makeFields(count){
+const wrapper=document.createElement("div");
+wrapper.className="fields";
+for(let i=1;i<=count;i++){
+const input=makeInput(i+". Хариулт...");
+input.dataset.index=i-1;
+wrapper.appendChild(input);
+}
+return wrapper;
+}
+
+function makeMatching(count){
+const wrapper=document.createElement("div");
+wrapper.className="match-grid";
+const left=document.createElement("div");
+left.className="match-column";
+const right=document.createElement("div");
+right.className="match-column";
+
+const leftLabel=document.createElement("div");
+leftLabel.className="match-label";
+leftLabel.textContent="ЗҮҮН ТАЛ";
+const rightLabel=document.createElement("div");
+rightLabel.className="match-label";
+rightLabel.textContent="БАРУУН ТАЛ";
+left.appendChild(leftLabel);
+right.appendChild(rightLabel);
+
+for(let i=1;i<=count;i++){
+const a=makeInput(i+".");
+const b=makeInput(i+".");
+a.dataset.pairIndex=i-1;
+b.dataset.pairIndex=i-1;
+a.dataset.side="left";
+b.dataset.side="right";
+left.appendChild(a);
+right.appendChild(b);
+}
+wrapper.appendChild(left);
+wrapper.appendChild(right);
+return wrapper;
+}
+
+function makePaired(){
+const wrapper=document.createElement("div");
+wrapper.className="paired";
+const a=makeInput("Талбар");
+const b=makeInput("Талбар");
+a.dataset.part="from";
+b.dataset.part="to";
+const connector=document.createElement("span");
+connector.textContent="–аас";
+wrapper.appendChild(a);
+wrapper.appendChild(connector);
+wrapper.appendChild(b);
+return wrapper;
+}
+
+function makeSpecial(){
+const wrapper=document.createElement("div");
+const heading=document.createElement("div");
+heading.className="table-head";
+const h1=document.createElement("span");
+h1.textContent="БҮТЦИЙН НЭР";
+const h2=document.createElement("span");
+h2.textContent="БИТҮҮРЭХ ХУГАЦАА";
+heading.appendChild(h1);
+heading.appendChild(h2);
+wrapper.appendChild(heading);
+for(let i=1;i<=2;i++){
+const row=document.createElement("div");
+row.className="table-row";
+row.appendChild(makeInput("Бүтцийн нэр..."));
+row.appendChild(makeInput("Битүүрэх хугацаа..."));
+wrapper.appendChild(row);
+}
+return wrapper;
+}
+
+function makeFour(){return makeFields(4);}
+
+
+/* ===============================
+   БИЛЕТ НЭЭХ
+================================ */
+
+function openTicket(number){
+currentTicket=number;
+document.getElementById("ticketTitle").textContent="БИЛЕТ "+number;
+const area=document.getElementById("questions");
+area.innerHTML="";
+
+tickets[number-1].forEach((title,index)=>{
+const qNumber=number+"."+(index+1);
+const layout=layouts[qNumber];
+const card=document.createElement("div");
+card.className="question-card";
+card.dataset.questionNumber=qNumber;
+
+const heading=document.createElement("div");
+heading.className="question-title";
+heading.innerHTML='<span class="question-number">'+qNumber+'</span> '+title;
+card.appendChild(heading);
+
+if(layout==="skip"){
+const skip=document.createElement("div");
+skip.className="skip-box";
+skip.textContent="Түр орхисон асуулт";
+card.appendChild(skip);
+}else if(typeof layout==="number"){
+card.appendChild(makeFields(layout));
+}else if(typeof layout==="string"&&layout.startsWith("match")){
+card.appendChild(makeMatching(Number(layout.replace("match",""))));
+}else if(layout==="paired"){
+card.appendChild(makePaired());
+}else if(layout==="special"){
+card.appendChild(makeSpecial());
+}else if(layout==="four"){
+card.appendChild(makeFour());
+}
+area.appendChild(card);
+});
+showPage("quiz");
+}
+
+
+/* ===============================
+   ХАРИУЛТ ШАЛГАХ ТУСЛАХ ФУНКЦ
+================================ */
+
+function normalizeAnswer(value){
+return String(value||"")
+.toLowerCase()
+.trim()
+.replace(/[.,;:!?'"“”‘’()]/g,"")
+.replace(/[–—-]/g," ")
+.replace(/\s+/g," ");
+}
+
+/* Үг үсгийн жижиг алдааг шалгах */
+function editDistance(a,b){
+const dp=Array.from({length:a.length+1},()=>[]);
+for(let i=0;i<=a.length;i++)dp[i][0]=i;
+for(let j=0;j<=b.length;j++)dp[0][j]=j;
+for(let i=1;i<=a.length;i++){
+for(let j=1;j<=b.length;j++){
+dp[i][j]=Math.min(
+dp[i-1][j]+1,
+dp[i][j-1]+1,
+dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1)
+);
+}
+}
+return dp[a.length][b.length];
+}
+
+function similarWord(a,b){
+if(a===b)return true;
+if(Math.min(a.length,b.length)<5)return false;
+const distance=editDistance(a,b);
+return distance<=1;
+}
+
+/* Нэмэлт үгтэй, өгүүлбэр дотор орсон хариултыг зөвшөөрөх */
+function isCorrect(user,expected){
+const u=normalizeAnswer(user);
+const e=normalizeAnswer(expected);
+if(!u||!e)return false;
+if(u===e)return true;
+if(u.includes(e))return true;
+
+/* Хариултын гол үгсийг шалгах */
+const expectedWords=e.split(" ").filter(w=>w.length>2);
+const userWords=u.split(" ").filter(w=>w.length>2);
+
+if(expectedWords.length===0)return false;
+
+let matched=0;
+expectedWords.forEach(word=>{
+if(userWords.some(userWord=>similarWord(userWord,word))){
+matched++;
+}
+});
+
+return matched/expectedWords.length>=0.8;
+}
+
+function addReviewLine(container,user,expected,correct){
+const line=document.createElement("div");
+line.className="result-line "+(correct?"correct":"wrong");
+
+const status=document.createElement("span");
+status.className=correct?"correct-text":"wrong-text";
+status.textContent=correct?"✓ ЗӨВ":"✗ БУРУУ";
+
+const answer=document.createElement("div");
+answer.textContent="Таны хариулт: "+(user.trim()||"Хоосон");
+
+const right=document.createElement("span");
+right.className="expected";
+right.textContent="Зөв хариулт: "+expected;
+
+line.appendChild(status);
+line.appendChild(answer);
+line.appendChild(right);
+container.appendChild(line);
+}
+
+
+/* ===============================
+   ДАРААЛАЛ ХАРГАЛЗАХГҮЙ ҮНЭЛЭХ
+================================ */
+
+/*
+   Энгийн жагсаалттай асуултын хариултыг
+   бичсэн дарааллаас үл хамааран шалгана.
+
+   Харин ordered=true үед дарааллыг шалгана.
+   Энэ тохиргоог зөвхөн 18.4-т ашиглана.
+*/
+
+function gradeUnordered(inputs,expectedAnswers,resultCard,ordered=false){
+const users=Array.from(inputs).map(input=>input.value);
+const used=new Set();
+let score=0;
+const point=20/expectedAnswers.length;
+
+/* Дараалал харгалзах тусгай горим */
+if(ordered){
+expectedAnswers.forEach((expected,index)=>{
+const user=users[index]||"";
+const correct=isCorrect(user,expected);
+
+if(correct)score+=point;
+
+addReviewLine(resultCard,user,expected,correct);
+});
+
+return score;
+}
+
+/* Дараалал харгалзахгүй горим */
+expectedAnswers.forEach(expected=>{
+let foundIndex=-1;
+
+for(let i=0;i<users.length;i++){
+if(!used.has(i)&&isCorrect(users[i],expected)){
+foundIndex=i;
+break;
+}
+}
+
+if(foundIndex!==-1){
+used.add(foundIndex);
+score+=point;
+addReviewLine(resultCard,users[foundIndex],expected,true);
+}else{
+addReviewLine(resultCard,"Хариулт олдсонгүй",expected,false);
+}
+});
+
+return score;
+}
+
+
+/* ===============================
+   ХАРИУЛТ ШАЛГАХ
+================================ */
+
+function checkAnswers(){
+const cards=document.querySelectorAll("#questions .question-card");
+const review=document.getElementById("answerReview");
+review.innerHTML="";
+
+let totalScore=0;
+let hasMissingKey=false;
+
+cards.forEach(card=>{
+const qNumber=card.dataset.questionNumber;
+const key=answerKey[qNumber];
+const title=card.querySelector(".question-title").textContent;
+const resultCard=document.createElement("div");
+resultCard.className="result-question";
+
+const heading=document.createElement("h3");
+heading.textContent=title;
+resultCard.appendChild(heading);
+
+if(!key){
+hasMissingKey=true;
+const msg=document.createElement("div");
+msg.className="result-line pending";
+msg.textContent="Энэ асуултын зөв хариултын түлхүүр хараахан ороогүй байна. Одоогоор үнэлэх боломжгүй.";
+resultCard.appendChild(msg);
+review.appendChild(resultCard);
+return;
+}
+
+let questionScore=0;
+
+/* Энгийн жагсаалттай асуулт */
+if(Array.isArray(key)){
+const inputs=card.querySelectorAll(".fields input");
+
+/*
+   Зөвхөн 18.4 дээр хариултын дарааллыг харгалзана.
+   Бусад жагсаалттай асуултад дараалал хамаарахгүй.
+*/
+questionScore+=gradeUnordered(
+inputs,
+key,
+resultCard,
+qNumber==="18.4"
+);
+
+/* Холбох дасгал */
+}else if(key.type==="match"){
+const leftInputs=card.querySelectorAll('input[data-side="left"]');
+const rightInputs=card.querySelectorAll('input[data-side="right"]');
+const pointPerPair=20/key.pairs.length;
+
+key.pairs.forEach((pair,index)=>{
+const left=leftInputs[index]?leftInputs[index].value:"";
+const right=rightInputs[index]?rightInputs[index].value:"";
+const leftCorrect=isCorrect(left,pair[0]);
+const rightCorrect=isCorrect(right,pair[1]);
+const correct=leftCorrect&&rightCorrect;
+
+if(leftCorrect)questionScore+=pointPerPair/2;
+if(rightCorrect)questionScore+=pointPerPair/2;
+
+addReviewLine(
+resultCard,
+"Зүүн: "+(left.trim()||"Хоосон")+" | Баруун: "+(right.trim()||"Хоосон"),
+"Зүүн: "+pair[0]+" | Баруун: "+pair[1],
+correct
+);
+});
+
+/* Талбар –аас талбар */
+}else if(key.type==="paired"){
+const fromInput=card.querySelector('[data-part="from"]');
+const toInput=card.querySelector('[data-part="to"]');
+const from=fromInput?fromInput.value:"";
+const to=toInput?toInput.value:"";
+const fromCorrect=isCorrect(from,key.from);
+const toCorrect=isCorrect(to,key.to);
+
+if(fromCorrect)questionScore+=10;
+if(toCorrect)questionScore+=10;
+
+addReviewLine(resultCard,from,key.from,fromCorrect);
+addReviewLine(resultCard,to,key.to,toCorrect);
+
+/* Хүснэгттэй асуулт */
+}else if(key.type==="special"){
+const rows=card.querySelectorAll(".table-row");
+const pointPerCell=20/4;
+
+key.pairs.forEach((pair,index)=>{
+const inputs=rows[index]?rows[index].querySelectorAll("input"):[];
+const structure=inputs[0]?inputs[0].value:"";
+const time=inputs[1]?inputs[1].value:"";
+const structureCorrect=isCorrect(structure,pair[0]);
+const timeCorrect=isCorrect(time,pair[1]);
+
+if(structureCorrect)questionScore+=pointPerCell;
+if(timeCorrect)questionScore+=pointPerCell;
+
+addReviewLine(resultCard,structure,pair[0],structureCorrect);
+addReviewLine(resultCard,time,pair[1],timeCorrect);
+});
+
+/* Агуулгаар хэсэгчлэн үнэлэх тусгай рубрик */
+}else if(key.type==="rubric"){
+const inputs=card.querySelectorAll(".fields input");
+const fieldResults=[0,0,0,0];
+const fieldMax=[0,0,0,0];
+
+key.criteria.forEach(criterion=>{
+fieldMax[criterion.field]+=criterion.points;
+});
+
+key.criteria.forEach(criterion=>{
+const input=inputs[criterion.field];
+const user=input?normalizeAnswer(input.value):"";
+const matched=criterion.terms.every(term=>user.includes(normalizeAnswer(term)));
+
+if(matched){
+questionScore+=criterion.points;
+fieldResults[criterion.field]+=criterion.points;
+}
+});
+
+for(let i=0;i<4;i++){
+const input=inputs[i];
+const user=input?input.value:"";
+const score=fieldResults[i];
+const max=fieldMax[i];
+const line=document.createElement("div");
+line.className="result-line "+(score===max?"correct":score>0?"pending":"wrong");
+
+const status=document.createElement("span");
+status.className=score===max?"correct-text":score>0?"expected":"wrong-text";
+status.textContent=score===max?"✓ БҮРЭН ЗӨВ":score>0?"◐ ХЭСЭГЧЛЭН ЗӨВ":"✗ ОНОО АВААГҮЙ";
+
+const answer=document.createElement("div");
+answer.textContent=(i+1)+". Таны хариулт: "+(user.trim()||"Хоосон");
+
+const points=document.createElement("span");
+points.className="expected";
+points.textContent="Авсан оноо: "+score+" / "+max;
+
+line.appendChild(status);
+line.appendChild(answer);
+line.appendChild(points);
+resultCard.appendChild(line);
+}
+}
+
+totalScore+=questionScore;
+
+const score=document.createElement("div");
+score.className="score-label";
+score.textContent="Асуултын оноо: "+Number(questionScore.toFixed(2))+" / 20";
+resultCard.appendChild(score);
+review.appendChild(resultCard);
+});
+
+const roundedScore=Math.round(totalScore*100)/100;
+
+if(hasMissingKey){
+document.getElementById("resultNumber").textContent="— / 100";
+document.getElementById("resultText").textContent=
+"Энэ билетийн бүх асуултын зөв хариултын түлхүүр хараахан бүрдээгүй байна.";
+document.getElementById("resultNotice").textContent=
+"Одоогоор түлхүүртэй асуултуудын дэлгэрэнгүй шалгалтыг харуулж байна. Бүх асуултын түлхүүр орсны дараа нийт оноо гарна.";
+}else{
+document.getElementById("resultNumber").textContent=roundedScore+" / 100";
+document.getElementById("resultText").textContent=
+"Таны авсан нийт оноо: "+roundedScore+" / 100";
+document.getElementById("resultNotice").textContent=
+"Нэг асуулт 20 оноо. Холбох дасгалын талбар бүр тусдаа оноотой. Илүү үгтэй хариултыг утга, нэршлийн тохирлоор шалгана.";
+}
+
+showPage("result");
+}
+
+</script>
+</body>
+</html>
